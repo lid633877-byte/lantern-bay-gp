@@ -41,6 +41,8 @@ export const G = {
   results: null,
   skyOffset: 0,
   hillOffset: 0,
+  coverTitle: false, // screenshot staging: game-name ribbon on the cover
+  padCooldownUntil: 0,
   muted: false,
   stats: { itemsUsed: 0, drifts: 0, spins: 0, bumps: 0 },
 };
@@ -89,6 +91,8 @@ export function resetRace() {
   G.particles = [];
   G.finishOrder = [];
   G.results = null;
+  G.coverTitle = false;
+  G.padCooldownUntil = 0;
   G.stats = { itemsUsed: 0, drifts: 0, spins: 0, bumps: 0 };
   G.racers = ROSTER.map((r, i) => ({
     index: i,

@@ -129,7 +129,16 @@ export function spinRival(racer, why) {
   if (G.wall < racer.spinUntil || racer.finished) return;
   racer.spinUntil = G.wall + 1.4;
   spawnWorldParticles(racer.z, racer.offset, 22, ['#ffc53d', '#ff5964', '#fff3e4'], { size: 40 });
-  if (why === 'firework') { sfx.explosion(); showBanner(racer.name + ' SPINS OUT!', 1.2); }
+  if (why === 'firework') {
+    // A proper explosion: a bright core burst plus a ring of sparks.
+    spawnWorldParticles(racer.z, racer.offset, 46,
+      ['#fff3e4', '#ffd166', '#ff5964', '#4cc9f0', '#ff8fab'],
+      { size: 58, life: 0.9, rise: 0.7 });
+    spawnWorldParticles(racer.z, racer.offset, 26,
+      ['#ffc53d', '#ff8c42'], { size: 34, life: 1.25, rise: 1.1 });
+    sfx.explosion();
+    showBanner(racer.name + ' SPINS OUT!', 1.2);
+  }
 }
 
 export function updateHazards(dt) {

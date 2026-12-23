@@ -53,6 +53,9 @@ function addDownhillToStart(segments) {
 }
 
 // Deterministic scenery so every run (and every screenshot) matches.
+// The circuit is a pier promenade: lantern posts, market stalls, crowd
+// stands, moored sailboats, tire walls on the fast corners and lantern
+// arches strung over the road.
 function decorate(segments) {
   for (let n = 0; n < segments.length; n++) {
     const seg = segments[n];
@@ -65,10 +68,23 @@ function decorate(segments) {
     if (n % 41 === 20) seg.sprites.push({ kind: 'sign', offset: 2.6, text: ['LANTERN BAY', 'TURBO ->', 'PIER 9', 'DRIFT!', 'SUNSET GP'][Math.floor(n / 41) % 5] });
     if (n % 31 === 12) seg.sprites.push({ kind: 'bunting', offset: 0 });
     if (n % 53 === 30) seg.sprites.push({ kind: 'palm', offset: n % 106 === 30 ? -3.1 : 3.1 });
+    if (n % 47 === 14) seg.sprites.push({ kind: 'stall', offset: n % 94 === 14 ? -2.75 : 2.75 });
+    if (n % 97 === 30) seg.sprites.push({ kind: 'crowd', offset: n % 194 === 30 ? 3.05 : -3.05 });
+    if (n % 61 === 25) seg.sprites.push({ kind: 'boat', offset: n % 122 === 25 ? -3.7 : 3.7 });
+    if (n % 89 === 40) seg.sprites.push({ kind: 'arch', offset: 0 });
+    if (n % 19 === 7) seg.sprites.push({ kind: 'flag', offset: n % 38 === 7 ? -2.0 : 2.0 });
+    if (n % 26 === 17 && Math.abs(seg.curve) > 2.5) {
+      seg.sprites.push({ kind: 'tirewall', offset: seg.curve > 0 ? -2.15 : 2.15 });
+    }
   }
   // Item-box rows: four glowing boxes across the road, again and again.
   for (let n = 46; n < segments.length - 90; n += 58) {
     segments[n].boxes = [-0.72, -0.24, 0.24, 0.72];
+  }
+  // Boost pads: glowing chevron strips down the middle of the road.
+  // Drive over one for a free burst of speed.
+  for (let n = 96; n < segments.length - 40; n += 130) {
+    for (let k = 0; k < 3; k++) segments[n + k].pad = true;
   }
 }
 

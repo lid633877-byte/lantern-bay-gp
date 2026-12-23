@@ -25,11 +25,11 @@ export const TOTAL_LAPS = 3;
 export const RACER_COUNT = 8;
 
 export const PALETTE = {
-  skyTop: '#2b1055', skyMid: '#7b2d8b', skyLow: '#ff7e47', sun: '#ffd166',
-  sea: '#1d6f77', seaSparkle: '#ffd9a0', mountain: '#3a1c5e',
-  roadA: '#4a4360', roadB: '#443d59', rumbleA: '#ff5964', rumbleB: '#fff3e4',
-  lane: '#ffe8c9', groundA: '#14666b', groundB: '#125c63',
-  pierA: '#8a5a3b', pierB: '#7d5134', ink: '#1c1033', paper: '#fff6e9',
+  skyTop: '#1d0b45', skyMid: '#6d28a8', skyLow: '#ff7e47', sun: '#ffd166',
+  sea: '#173f5f', seaSparkle: '#ffd9a0', mountain: '#341a5e',
+  roadA: '#574d70', roadB: '#4e4468', rumbleA: '#ff5964', rumbleB: '#fff3e4',
+  lane: '#ffe8c9', groundA: '#1b4a68', groundB: '#17425f',
+  pierA: '#9a683f', pierB: '#87582f', ink: '#1c1033', paper: '#fff6e9',
   gold: '#ffc53d', teal: '#2ec4b6', coral: '#ff5964',
 };
 

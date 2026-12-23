@@ -6,7 +6,7 @@ import { G } from './state.js';
 import { playerBoosting, playerSpinning } from './karts.js';
 
 export const START_BTN = { x: W / 2 - 190, y: 512, w: 380, h: 76 };
-export const AGAIN_BTN = { x: W / 2 - 170, y: 586, w: 340, h: 68 };
+export const AGAIN_BTN = { x: W / 2 - 170, y: 602, w: 340, h: 62 };
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -256,16 +256,47 @@ export function drawHud(ctx) {
   ctx.font = '800 20px Arial, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText('of ' + RACER_COUNT, W - 48, 92);
-  panel(ctx, W / 2 - 118, 22, 236, 64, 0.66);
-  bigText(ctx, formatTime(G.time), W / 2, 55, 40);
-  drawMinimap(ctx, 26, 142, 196, 148);
-  drawItemSlot(ctx);
-  drawSpeedometer(ctx);
-  // Controls reminder, small at the bottom centre.
-  ctx.fillStyle = 'rgba(255,246,233,0.72)';
-  ctx.font = '700 17px Arial, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('↑ drive · ←→ steer · SPACE drift · E item · P pause', W / 2, H - 16);
+  if (G.coverTitle) {
+    // Game-name ribbon across the top (cover staging): lanterns at both
+    // ends, gold lettering on deep purple, clock folded into the ribbon.
+    const rx = W / 2 - 308, ry = 20, rw = 616, rh = 68;
+    const grad = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+    grad.addColorStop(0, 'rgba(90,20,80,0.92)');
+    grad.addColorStop(0.5, 'rgba(140,30,90,0.94)');
+    grad.addColorStop(1, 'rgba(90,20,80,0.92)');
+    ctx.fillStyle = grad;
+    roundRect(ctx, rx, ry, rw, rh, 18); ctx.fill();
+    ctx.strokeStyle = PALETTE.gold;
+    ctx.lineWidth = 3.5;
+    roundRect(ctx, rx, ry, rw, rh, 18); ctx.stroke();
+    for (const side of [-1, 1]) {
+      const lx = W / 2 + side * (rw / 2 - 34);
+      const glow = ctx.createRadialGradient(lx, ry + rh / 2, 2, lx, ry + rh / 2, 34);
+      glow.addColorStop(0, 'rgba(255,180,84,0.9)');
+      glow.addColorStop(1, 'rgba(255,140,66,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(lx - 36, ry + rh / 2 - 36, 72, 72);
+      ctx.fillStyle = '#ffb454';
+      ctx.beginPath(); ctx.ellipse(lx, ry + rh / 2, 13, 17, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#c73e4b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(lx, ry + rh / 2, 6, 17, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    bigText(ctx, 'LANTERN BAY GP', W / 2, ry + rh / 2 + 2, 47, PALETTE.gold);
+  } else if (G.mode !== 'finished') {
+    panel(ctx, W / 2 - 118, 22, 236, 64, 0.66);
+    bigText(ctx, formatTime(G.time), W / 2, 55, 40);
+  }
+  if (G.mode !== 'finished') {
+    drawMinimap(ctx, 26, 142, 196, 148);
+    drawItemSlot(ctx);
+    drawSpeedometer(ctx);
+    // Controls reminder, small at the bottom centre.
+    ctx.fillStyle = 'rgba(255,246,233,0.72)';
+    ctx.font = '700 17px Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('↑ drive · ←→ steer · SPACE drift · E item · P pause', W / 2, H - 16);
+  }
 
   if (G.mode === 'countdown') {
     const n = Math.ceil(G.countdown - 0.6);
@@ -319,27 +350,110 @@ function drawTitle(ctx) {
   bigText(ctx, 'Grab a ? box, drift the hairpin, cross the finish first!', W / 2, 672, 26, PALETTE.gold);
 }
 
+function drawTrophy(ctx, cx, cy, s) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const gold = ctx.createLinearGradient(0, -s * 0.55, 0, s * 0.55);
+  gold.addColorStop(0, '#ffe29a');
+  gold.addColorStop(0.5, '#ffc53d');
+  gold.addColorStop(1, '#d99a16');
+  // Handles.
+  ctx.strokeStyle = '#d99a16';
+  ctx.lineWidth = s * 0.09;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(side * s * 0.42, -s * 0.22, s * 0.2, side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, side < 0 ? Math.PI * 1.5 : Math.PI * 0.5, side < 0);
+    ctx.stroke();
+  }
+  // Cup.
+  ctx.fillStyle = gold;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.42, -s * 0.52);
+  ctx.lineTo(s * 0.42, -s * 0.52);
+  ctx.quadraticCurveTo(s * 0.4, s * 0.08, s * 0.14, s * 0.2);
+  ctx.lineTo(-s * 0.14, s * 0.2);
+  ctx.quadraticCurveTo(-s * 0.4, s * 0.08, -s * 0.42, -s * 0.52);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillRect(-s * 0.34, -s * 0.46, s * 0.13, s * 0.5);
+  ctx.fillStyle = '#fff6e9';
+  ctx.font = `900 ${Math.round(s * 0.34)}px Arial, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('★', 0, -s * 0.22);
+  // Stem and base.
+  ctx.fillStyle = '#d99a16';
+  ctx.fillRect(-s * 0.09, s * 0.2, s * 0.18, s * 0.18);
+  ctx.fillStyle = '#8a5a12';
+  roundRect(ctx, -s * 0.3, s * 0.38, s * 0.6, s * 0.15, s * 0.04); ctx.fill();
+  ctx.restore();
+}
+
 function drawResults(ctx) {
   ctx.fillStyle = 'rgba(22,11,46,0.42)';
   ctx.fillRect(0, 0, W, H);
+  // Confetti ribbons raining over the podium.
+  const confCols = ['#ff5964', '#ffc53d', '#2ec4b6', '#4cc9f0', '#ff8fab', '#fff3e4'];
+  for (let i = 0; i < 90; i++) {
+    const seed = Math.sin(i * 127.1) * 43758.5453;
+    const fx = (seed - Math.floor(seed)) * W;
+    const speed = 60 + (i % 5) * 26;
+    const fy = ((i * 61 + G.wall * speed) % (H + 40)) - 20;
+    ctx.save();
+    ctx.translate(fx + Math.sin(G.wall * 2.4 + i * 1.9) * 16, fy);
+    ctx.rotate(G.wall * (1.6 + (i % 4) * 0.5) + i);
+    ctx.fillStyle = confCols[i % confCols.length];
+    ctx.globalAlpha = 0.92;
+    ctx.fillRect(-7, -3, 14, 6);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
   const place = G.position;
-  bigText(ctx, place === 1 ? '🏆 YOU WIN!' : 'FINISH — ' + ordinal(place), W / 2, 96, 92, place === 1 ? PALETTE.gold : PALETTE.paper);
+  if (place === 1) drawTrophy(ctx, W / 2 - 308, 92, 104);
+  bigText(ctx, place === 1 ? 'YOU WIN!' : 'FINISH — ' + ordinal(place), W / 2 + (place === 1 ? 34 : 0), 92, 96, place === 1 ? PALETTE.gold : PALETTE.paper);
   bigText(ctx, 'Time ' + formatTime(G.racers[0].finishTime) + ' · Best lap ' + formatTime(G.bestLap) +
-    ' · Items ' + G.stats.itemsUsed + ' · Drifts ' + G.stats.drifts, W / 2, 162, 30, PALETTE.paper);
-  const x = W / 2 - 300, y = 196, w = 600, rowH = 44;
-  panel(ctx, x, y, w, rowH * 8 + 18, 0.88);
+    ' · Items ' + G.stats.itemsUsed + ' · Drifts ' + G.stats.drifts, W / 2, 156, 30, PALETTE.paper);
+  const x = W / 2 - 300, y = 186, w = 600, rowH = 41;
+  panel(ctx, x, y, w, rowH * 8 + 16, 0.9);
+  const medalCols = ['#ffc53d', '#dfe6f2', '#e09a5a'];
   (G.results ?? []).forEach((row, i) => {
-    const ry = y + 12 + i * rowH + rowH / 2;
+    const ry = y + 10 + i * rowH + rowH / 2;
     if (row.isPlayer) {
-      ctx.fillStyle = 'rgba(255,197,61,0.28)';
+      ctx.fillStyle = 'rgba(255,197,61,0.3)';
       roundRect(ctx, x + 10, ry - rowH / 2 + 3, w - 20, rowH - 6, 10); ctx.fill();
     }
-    ctx.fillStyle = row.color;
-    ctx.beginPath(); ctx.arc(x + 44, ry, 13, 0, Math.PI * 2); ctx.fill();
-    bigText(ctx, ordinal(row.place), x + 116, ry, 30, row.place === 1 ? PALETTE.gold : PALETTE.paper);
-    bigText(ctx, row.name, x + 196, ry, 30, PALETTE.paper, 'left');
-    bigText(ctx, row.time ? formatTime(row.time) : '—', x + w - 36, ry, 28, 'rgba(255,246,233,0.85)', 'right');
+    // Medal plaque for the podium places, colour dot for the rest.
+    if (i < 3) {
+      ctx.fillStyle = medalCols[i];
+      ctx.beginPath(); ctx.arc(x + 44, ry, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(28,16,51,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x + 44, ry, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = '900 19px Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), x + 44, ry + 1);
+    } else {
+      ctx.fillStyle = row.color;
+      ctx.beginPath(); ctx.arc(x + 44, ry, 12, 0, Math.PI * 2); ctx.fill();
+    }
+    bigText(ctx, ordinal(row.place), x + 118, ry, 29, row.place === 1 ? PALETTE.gold : PALETTE.paper);
+    bigText(ctx, row.name, x + 198, ry, 29, PALETTE.paper, 'left');
+    bigText(ctx, row.time ? formatTime(row.time) : '—', x + w - 36, ry, 27, 'rgba(255,246,233,0.85)', 'right');
   });
+  // Podium steps under the standings: 2 · 1 · 3 with the trophy on top.
+  const podY = y + rowH * 8 + 16;
+  const steps = [
+    { dx: -148, h: 36, label: '2', color: '#8d99b8' },
+    { dx: 0, h: 54, label: '1', color: '#ffc53d' },
+    { dx: 148, h: 26, label: '3', color: '#c47b4a' },
+  ];
+  for (const st of steps) {
+    ctx.fillStyle = st.color;
+    roundRect(ctx, W / 2 + st.dx - 72, podY + 58 - st.h, 144, st.h, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(W / 2 + st.dx - 72, podY + 58 - st.h, 144, 6);
+    bigText(ctx, st.label, W / 2 + st.dx, podY + 58 - st.h / 2 + 1, 30, PALETTE.ink);
+  }
   const btn = AGAIN_BTN;
   const grad = ctx.createLinearGradient(0, btn.y, 0, btn.y + btn.h);
   grad.addColorStop(0, '#2ec4b6');

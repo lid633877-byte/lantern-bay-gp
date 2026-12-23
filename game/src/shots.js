@@ -34,14 +34,15 @@ export function stageShot(name) {
     return true;
   }
   if (name === 'cover') {
-    // Lap 2, drift-boosting through the harbor sweeper, three rivals ahead,
-    // a row of item boxes coming up, TURBO ready in the slot.
+    // Lap 2, drift-boosting in 3RD: two rivals ahead to hunt down, a boost
+    // pad and a row of item boxes coming up, TURBO ready in the slot.
     G.mode = 'racing';
+    G.coverTitle = true;
     G.playerZ = trackLen + 88 * SEG_LEN;
-    G.playerX = -0.18;
-    G.speed = MAX_SPEED * 1.24;
+    G.playerX = -0.1;
+    G.speed = MAX_SPEED * 1.32;
     G.lap = 2;
-    G.position = 4;
+    G.position = 3;
     G.time = 38.4;
     G.heldItem = 'turbo';
     G.drifting = true;
@@ -49,42 +50,48 @@ export function stageShot(name) {
     G.driftCharge = 1.3;
     G.steerVis = 0.8;
     G.boostUntil = G.wall + 99;
-    placeRacer(1, G.playerZ + 19 * SEG_LEN, 0.34, { boost: true });
-    placeRacer(2, G.playerZ + 12 * SEG_LEN, -0.42);
-    placeRacer(3, G.playerZ + 7 * SEG_LEN, 0.52);
-    placeRacer(4, G.playerZ - 9 * SEG_LEN, -0.3);
-    placeRacer(5, G.playerZ - 16 * SEG_LEN, 0.25);
-    placeRacer(6, G.playerZ - 24 * SEG_LEN, -0.5);
-    placeRacer(7, G.playerZ - 33 * SEG_LEN, 0.1);
+    placeRacer(1, G.playerZ + 11 * SEG_LEN, 0.44, { boost: true }); // leader
+    placeRacer(3, G.playerZ + 17 * SEG_LEN, -0.48); // second, further up the road
+    placeRacer(2, G.playerZ - 9 * SEG_LEN, 0.3);
+    placeRacer(4, G.playerZ - 15 * SEG_LEN, -0.3);
+    placeRacer(5, G.playerZ - 21 * SEG_LEN, 0.25);
+    placeRacer(6, G.playerZ - 28 * SEG_LEN, -0.5);
+    placeRacer(7, G.playerZ - 36 * SEG_LEN, 0.1);
     G.racers[0].z = G.playerZ;
     showBanner('DRIFT BOOST!', 99);
     spawnWorldParticles(G.playerZ - SEG_LEN, G.playerX - 0.35, 26, ['#4cc9f0', '#e6f7ff', '#ffc53d'], { size: 52, life: 99 });
+    spawnWorldParticles(G.playerZ - SEG_LEN * 1.4, G.playerX - 0.3, 20, ['#d8d2e8', '#efeaf8'], { size: 84, life: 99, rise: 0.3 });
     return true;
   }
   if (name === 'item') {
-    // Shield bubble up, a rival spinning on an oil slick ahead, OIL in hand.
+    // Shield bubble up, your firework just detonated on the leader who is
+    // spinning on your oil slick, OIL ready to drop again.
     G.mode = 'racing';
     G.playerZ = trackLen + 492 * SEG_LEN;
     G.playerX = 0.12;
-    G.speed = MAX_SPEED * 0.96;
+    G.speed = MAX_SPEED * 1.02;
     G.lap = 2;
     G.position = 2;
     G.time = 51.7;
     G.heldItem = 'oil';
     G.shield = true;
     G.steerVis = -0.4;
-    placeRacer(1, G.playerZ + 15 * SEG_LEN, -0.3);
-    placeRacer(2, G.playerZ + 8 * SEG_LEN, 0.38, { spin: true });
-    placeRacer(3, G.playerZ - 8 * SEG_LEN, -0.45);
-    placeRacer(4, G.playerZ - 15 * SEG_LEN, 0.3);
-    placeRacer(5, G.playerZ - 22 * SEG_LEN, -0.15);
-    placeRacer(6, G.playerZ - 30 * SEG_LEN, 0.5);
-    placeRacer(7, G.playerZ - 39 * SEG_LEN, -0.35);
+    placeRacer(2, G.playerZ + 8 * SEG_LEN, 0.38, { spin: true }); // leader, hit
+    placeRacer(1, G.playerZ - 7 * SEG_LEN, -0.45);
+    placeRacer(3, G.playerZ - 13 * SEG_LEN, 0.3);
+    placeRacer(4, G.playerZ - 19 * SEG_LEN, -0.15);
+    placeRacer(5, G.playerZ - 26 * SEG_LEN, 0.5);
+    placeRacer(6, G.playerZ - 33 * SEG_LEN, -0.35);
+    placeRacer(7, G.playerZ - 41 * SEG_LEN, 0.1);
     G.racers[0].z = G.playerZ;
     const slickZ = ((G.playerZ + 8 * SEG_LEN) % trackLen + trackLen) % trackLen;
     G.slicks.push({ z: slickZ, offset: 0.38, born: G.wall - 2, owner: 0 });
-    showBanner('SHIELD UP!', 99);
-    spawnWorldParticles(G.playerZ + 8 * SEG_LEN, 0.38, 18, ['#ffc53d', '#ff5964', '#fff3e4'], { size: 44, life: 99 });
+    G.fireworks.push({ z: G.playerZ + 4.6 * SEG_LEN, offset: 0.02, born: G.wall });
+    showBanner('FIREWORK HIT!', 99);
+    spawnWorldParticles(G.playerZ + 8 * SEG_LEN, 0.38, 52,
+      ['#fff3e4', '#ffd166', '#ff5964', '#4cc9f0', '#ff8fab'], { size: 60, life: 99, rise: 0.7 });
+    spawnWorldParticles(G.playerZ + 8 * SEG_LEN, 0.38, 28,
+      ['#ffc53d', '#ff8c42'], { size: 36, life: 99, rise: 1.1 });
     return true;
   }
   if (name === 'finish') {

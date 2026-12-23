@@ -57,6 +57,9 @@ function updatePlayer(dt) {
       spawnWorldParticles(G.playerZ - SEG_LEN, G.playerX - G.driftDir * 0.35, 3,
         G.driftCharge > 1.15 ? ['#4cc9f0', '#e6f7ff'] : G.driftCharge > 0.45 ? ['#ffc53d', '#ff8c42'] : ['#e8e4f5', '#cfc8e8'],
         { size: 44, life: 0.55 });
+      // Tire smoke billowing off the rear wheels while drifting.
+      spawnWorldParticles(G.playerZ - SEG_LEN * 1.4, G.playerX - G.driftDir * 0.3, 2,
+        ['#d8d2e8', '#b8b0cc', '#efeaf8'], { size: 78, life: 0.85, rise: 0.25 });
     }
   }
 
@@ -92,6 +95,15 @@ function updatePlayer(dt) {
   const prevLap = G.lap;
   G.playerZ += G.speed * dt;
   G.lap = racerLap(G.playerZ);
+  // Boost pads: hit the glowing chevrons for a free burst of speed.
+  const padSeg = findSegment(G.track, G.playerZ);
+  if (padSeg.pad && Math.abs(G.playerX) < 0.52 && G.wall > G.padCooldownUntil && !spinning) {
+    G.padCooldownUntil = G.wall + 3;
+    G.boostUntil = Math.max(G.boostUntil, G.wall + 1.5);
+    showBanner('BOOST PAD!', 1.0);
+    sfx.boost();
+    spawnWorldParticles(G.playerZ, G.playerX, 18, ['#4cc9f0', '#2ec4b6', '#fff3e4'], { size: 40, life: 0.5 });
+  }
   if (G.lap > prevLap && G.mode === 'racing') {
     const lapTime = G.time - G.lapStart;
     if (G.bestLap === null || lapTime < G.bestLap) G.bestLap = lapTime;
